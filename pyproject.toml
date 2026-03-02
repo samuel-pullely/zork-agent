@@ -1,0 +1,15 @@
+[project]
+name = "zork-agent"
+version = "0.1.0"
+description = "A LangGraph-based agent that learns to play Zork"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "jericho",
+    "langchain>=0.3.0",
+    "langchain-core>=0.3.0",
+    "langchain-google-genai>=2.0.0",
+    "langchain-openai>=0.3.0",
+    "langgraph>=0.2.0",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+]
