@@ -9,6 +9,8 @@ from langchain_openai import ChatOpenAI
 
 # Model name mappings to actual model identifiers
 _MODEL_MAP = {
+    "gpt-5.4": ("openai", "gpt-5.4"),
+    "gpt-5.4-nano": ("openai", "gpt-5.4-nano"),
     "gpt-4o-mini": ("openai", "gpt-4o-mini"),
     "gpt-4o": ("openai", "gpt-4o"),
     "gemini-3.1-pro-preview": ("google", "gemini-3.1-pro-preview"),
