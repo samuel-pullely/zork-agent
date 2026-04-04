@@ -22,6 +22,13 @@ export GOOGLE_API_KEY="your-api-key"
 
 # Run the agent
 uv run python -m zork_agent.agent --model-name gemini-2.5-flash --num-games 3
+
+# Or run GPT-5.4 with maximum OpenAI reasoning
+export OPENAI_API_KEY="your-api-key"
+uv run python -m zork_agent.agent --model-name gpt-5.4 --reasoning-effort xhigh --num-games 3
+
+# Or run Gemini 3.1 with explicit thinking level
+uv run python -m zork_agent.agent --model-name gemini-3.1-pro-preview --thinking-level high --num-games 3
 ```
 
 ## Command-Line Arguments
@@ -30,18 +37,23 @@ uv run python -m zork_agent.agent --model-name gemini-2.5-flash --num-games 3
 |----------|-------------|---------|
 | `--model-name` | The LLM to use | `gemini-2.5-flash` |
 | `--num-games` | Number of games to play | `2` |
+| `--reasoning-effort` | Optional OpenAI reasoning override: `none`, `low`, `medium`, `high`, `xhigh` | provider default |
+| `--thinking-level` | Optional Gemini 3 thinking override: `minimal`, `low`, `medium`, `high` | provider default |
 
 ## Supported Models
 
 | Model | Provider |
 |-------|----------|
+| `gpt-5.4` | OpenAI |
+| `gpt-5.4-nano` | OpenAI |
 | `gemini-2.5-flash` | Google AI |
 | `gemini-2.5-pro` | Google AI |
 | `gemini-2.0-flash` | Google AI |
+| `gemini-3.1-pro-preview` | Google AI |
 | `gpt-4o-mini` | OpenAI |
 | `gpt-4o` | OpenAI |
 
-For OpenAI models, set `OPENAI_API_KEY` instead.
+For OpenAI models, set `OPENAI_API_KEY` instead. Use `--reasoning-effort` for OpenAI models and `--thinking-level` for Gemini 3 models.
 
 ## Project Structure
 

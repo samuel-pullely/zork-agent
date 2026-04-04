@@ -26,8 +26,15 @@ class LLMFactory:
     Requires either GOOGLE_API_KEY or OPENAI_API_KEY environment variable.
     """
 
+    _OPENAI_REASONING_LEVELS = {"none", "low", "medium", "high", "xhigh"}
+    _GEMINI_THINKING_LEVELS = {"minimal", "low", "medium", "high"}
+
     @staticmethod
-    def create_llm(model: str) -> BaseChatModel:
+    def create_llm(
+        model: str,
+        reasoning_effort: str | None = None,
+        thinking_level: str | None = None,
+    ) -> BaseChatModel:
         if model not in _MODEL_MAP:
             raise ValueError(
                 f"Model '{model}' not supported. Available: {list(_MODEL_MAP.keys())}"
@@ -37,10 +44,42 @@ class LLMFactory:
 
         if provider == "google":
             # Gemini 3 models are tuned around a higher default temperature.
-            temperature = 1.0 if model_id.startswith("gemini-3") else 0
-            return ChatGoogleGenerativeAI(model=model_id, temperature=temperature)
+            kwargs = {
+                "model": model_id,
+                "temperature": 1.0 if model_id.startswith("gemini-3") else 0,
+            }
+            if reasoning_effort:
+                raise ValueError(
+                    "--reasoning-effort applies to OpenAI models. "
+                    "Use --thinking-level for Gemini 3 models."
+                )
+            if thinking_level:
+                if not model_id.startswith("gemini-3"):
+                    raise ValueError(
+                        "--thinking-level is only supported for Gemini 3 models."
+                    )
+                if thinking_level not in LLMFactory._GEMINI_THINKING_LEVELS:
+                    raise ValueError(
+                        "Gemini 3 supports --thinking-level values: "
+                        "minimal, low, medium, high"
+                    )
+                kwargs["thinking_level"] = thinking_level
+            return ChatGoogleGenerativeAI(**kwargs)
         else:
-            return ChatOpenAI(model=model_id, temperature=0)
+            kwargs = {"model": model_id, "temperature": 0}
+            if thinking_level:
+                raise ValueError(
+                    "--thinking-level applies to Gemini 3 models. "
+                    "Use --reasoning-effort for OpenAI models."
+                )
+            if reasoning_effort:
+                if reasoning_effort not in LLMFactory._OPENAI_REASONING_LEVELS:
+                    raise ValueError(
+                        "OpenAI supports --reasoning-effort values: "
+                        "none, low, medium, high, xhigh"
+                    )
+                kwargs["reasoning"] = {"effort": reasoning_effort}
+            return ChatOpenAI(**kwargs)
 
 
 if __name__ == "__main__":

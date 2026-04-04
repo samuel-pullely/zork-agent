@@ -19,10 +19,23 @@ from zork_agent.state import AgentState
 
 
 class ZorkAgent:
-    def __init__(self, rom_path: str, model_name: str, run_folder: str):
+    def __init__(
+        self,
+        rom_path: str,
+        model_name: str,
+        run_folder: str,
+        reasoning_effort: str | None = None,
+        thinking_level: str | None = None,
+    ):
         self.game = ZorkGame(rom_path)
         self.model_name = model_name
-        self.llm = LLMFactory.create_llm(model_name)
+        self.reasoning_effort = reasoning_effort
+        self.thinking_level = thinking_level
+        self.llm = LLMFactory.create_llm(
+            model_name,
+            reasoning_effort,
+            thinking_level,
+        )
 
         db_path = os.path.join(run_folder, "db")
         os.makedirs(db_path, exist_ok=True)
@@ -250,7 +263,11 @@ class ZorkAgent:
     def play_multiple(self, num_games: int):
         for i in range(num_games):
             logging.info(f"\n\n{'=' * 20} GAME {i + 1}/{num_games} {'=' * 20}")
-            self.llm = LLMFactory.create_llm(self.model_name)
+            self.llm = LLMFactory.create_llm(
+                self.model_name,
+                self.reasoning_effort,
+                self.thinking_level,
+            )
             thread_id = str(uuid.uuid4())
             self.play(thread_id, i)
             self.game.reset()
@@ -266,6 +283,20 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--num-games", type=int, default=2, help="The number of games to play."
+    )
+    parser.add_argument(
+        "--reasoning-effort",
+        type=str,
+        choices=["none", "low", "medium", "high", "xhigh"],
+        default=None,
+        help="Optional OpenAI reasoning override.",
+    )
+    parser.add_argument(
+        "--thinking-level",
+        type=str,
+        choices=["minimal", "low", "medium", "high"],
+        default=None,
+        help="Optional Gemini 3 thinking-level override.",
     )
     args = parser.parse_args()
 
@@ -292,6 +323,8 @@ if __name__ == "__main__":
         "game_files/zork1-r119-s880429.z3",
         model_name=model_name,
         run_folder=run_folder,
+        reasoning_effort=args.reasoning_effort,
+        thinking_level=args.thinking_level,
     )
     agent.play_multiple(args.num_games)
     logging.info(f"\nOutput saved to {log_file}")
