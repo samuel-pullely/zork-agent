@@ -11,6 +11,7 @@ from langchain_openai import ChatOpenAI
 _MODEL_MAP = {
     "gpt-4o-mini": ("openai", "gpt-4o-mini"),
     "gpt-4o": ("openai", "gpt-4o"),
+    "gemini-3.1-pro-preview": ("google", "gemini-3.1-pro-preview"),
     "gemini-2.0-flash": ("google", "gemini-2.0-flash"),
     "gemini-2.5-pro": ("google", "gemini-2.5-pro"),
     "gemini-2.5-flash": ("google", "gemini-2.5-flash"),
@@ -33,7 +34,9 @@ class LLMFactory:
         provider, model_id = _MODEL_MAP[model]
 
         if provider == "google":
-            return ChatGoogleGenerativeAI(model=model_id, temperature=0)
+            # Gemini 3 models are tuned around a higher default temperature.
+            temperature = 1.0 if model_id.startswith("gemini-3") else 0
+            return ChatGoogleGenerativeAI(model=model_id, temperature=temperature)
         else:
             return ChatOpenAI(model=model_id, temperature=0)
 

@@ -5,9 +5,8 @@ import re
 import sqlite3
 import uuid
 from datetime import datetime
-from typing import cast
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.errors import GraphRecursionError
@@ -77,12 +76,18 @@ class ZorkAgent:
             + [HumanMessage(content=state.observation)]
         )
         response = self.llm.invoke(messages)
+        response_text = response.text
         logging.info("\n--- MODEL ---")
-        logging.info(response.content)
-        return {"messages": [HumanMessage(content=state.observation), response]}
+        logging.info(response_text)
+        return {
+            "messages": [
+                HumanMessage(content=state.observation),
+                AIMessage(content=response_text),
+            ]
+        }
 
     def game_node(self, state: AgentState):
-        action = cast(str, state.messages[-1].content)
+        action = state.messages[-1].text
         observation = self.game.step(action)
         score = self._parse_observation(observation, "Score", state)
         moves = self._parse_observation(observation, "Moves", state)
@@ -116,9 +121,9 @@ class ZorkAgent:
         # Get last 10 messages (5 steps)
         for msg in state.messages[-10:]:
             if msg.type == "human":
-                gameplay_history += f"--- ZORK ---\n{msg.content}\n\n"
+                gameplay_history += f"--- ZORK ---\n{msg.text}\n\n"
             elif msg.type == "ai":
-                gameplay_history += f"--- MODEL ---\n{msg.content}\n\n"
+                gameplay_history += f"--- MODEL ---\n{msg.text}\n\n"
 
         messages = [
             HumanMessage(
@@ -128,7 +133,7 @@ class ZorkAgent:
                 )
             )
         ]
-        reflection = self.llm.invoke(messages).content
+        reflection = self.llm.invoke(messages).text
         logging.info(f"\n--- REFLECTION --- \n{reflection}")
         return {"reflection": reflection}
 
@@ -146,9 +151,9 @@ class ZorkAgent:
         gameplay_history = ""
         for msg in state.messages:
             if msg.type == "human":
-                gameplay_history += f"--- ZORK ---\n{msg.content}\n\n"
+                gameplay_history += f"--- ZORK ---\n{msg.text}\n\n"
             elif msg.type == "ai":
-                gameplay_history += f"--- MODEL ---\n{msg.content}\n\n"
+                gameplay_history += f"--- MODEL ---\n{msg.text}\n\n"
 
         messages = [
             HumanMessage(
@@ -158,7 +163,7 @@ class ZorkAgent:
             )
         ]
 
-        new_knowledge = self.llm.invoke(messages).content
+        new_knowledge = self.llm.invoke(messages).text
         logging.info(f"\n--- KNOWLEDGE --- \n{new_knowledge}")
 
         # Update the knowledge thread
