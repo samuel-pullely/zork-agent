@@ -43,11 +43,7 @@ class LLMFactory:
         provider, model_id = _MODEL_MAP[model]
 
         if provider == "google":
-            # Gemini 3 models are tuned around a higher default temperature.
-            kwargs = {
-                "model": model_id,
-                "temperature": 1.0 if model_id.startswith("gemini-3") else 0,
-            }
+            kwargs = {"model": model_id}
             if reasoning_effort:
                 raise ValueError(
                     "--reasoning-effort applies to OpenAI models. "
