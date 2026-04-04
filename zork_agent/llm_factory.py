@@ -12,8 +12,8 @@ _MODEL_MAP = {
     "gpt-4o-mini": ("openai", "gpt-4o-mini"),
     "gpt-4o": ("openai", "gpt-4o"),
     "gemini-2.0-flash": ("google", "gemini-2.0-flash"),
-    "gemini-2.5-pro": ("google", "gemini-2.5-pro-preview-05-06"),
-    "gemini-2.5-flash": ("google", "gemini-2.5-flash-preview-05-20"),
+    "gemini-2.5-pro": ("google", "gemini-2.5-pro"),
+    "gemini-2.5-flash": ("google", "gemini-2.5-flash"),
 }
 
 
