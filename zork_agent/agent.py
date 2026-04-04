@@ -6,7 +6,7 @@ import sqlite3
 import uuid
 from datetime import datetime
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.errors import GraphRecursionError
@@ -79,12 +79,7 @@ class ZorkAgent:
         response_text = response.text
         logging.info("\n--- MODEL ---")
         logging.info(response_text)
-        return {
-            "messages": [
-                HumanMessage(content=state.observation),
-                AIMessage(content=response_text),
-            ]
-        }
+        return {"messages": [HumanMessage(content=state.observation), response]}
 
     def game_node(self, state: AgentState):
         action = state.messages[-1].text
