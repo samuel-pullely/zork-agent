@@ -66,7 +66,7 @@ class LLMFactory:
                 kwargs["thinking_level"] = thinking_level
             return ChatGoogleGenerativeAI(**kwargs)
         else:
-            kwargs = {"model": model_id, "temperature": 0}
+            kwargs = {"model": model_id}
             if thinking_level:
                 raise ValueError(
                     "--thinking-level applies to Gemini 3 models. "
